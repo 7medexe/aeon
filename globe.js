@@ -107,7 +107,7 @@ void main(){float lo=(u.x-.5)*6.2831853,la=(u.y-.5)*3.14159265,cl=max(.18,cos(la
  vec3 wh=vec3(.62,.71,.79)*(.74+.30*fb(q*15.)+.22*fb(q*64.));if(e<=0.){float ck=smoothstep(.05,0.,abs(fb(q*13.+4.)-.47))*.42+smoothstep(.035,0.,abs(fb(q*34.)-.47))*.25;wh=mix(wh,vec3(.10,.24,.34),ck);if(ice>.95)wh=mix(wh,vec3(.30,.47,.56),.55*smoothstep(.22,.02,al)*smoothstep(.40,.62,N1));}
  float q1=max(e>0.?ib:si,ib);c=mix(c,wh,q1);gl_FragColor=vec4(sqrt(clamp(c,0.,1.)),e>0.?.004:(1.-q1)*(1.-min(1.,lv*1.6))*.99+.004);}`;
 /* 4. light, air and cloud: the only part that runs on every frame */
-const F4=`precision highp float;uniform vec3 C;uniform float rad,lon,lat,time,cl,hz,night,real,fade,cof,air;uniform vec3 at,sun,cw;uniform sampler2D A,N,K,P,T;
+const F4=`precision highp float;uniform vec3 C;uniform float rad,lon,lat,time,cl,hz,night,real,fade,cof,air;uniform vec3 at,sun,cw;uniform sampler2D A,N,K,P,T,A0,N0;uniform float mz;
 float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec2 eq(vec3 q){return vec2(atan(q.y,q.x)/6.2831853+.5,.5+asin(clamp(q.z,-1.,1.))/3.14159265);}
@@ -118,9 +118,9 @@ void main(){vec2 s=(gl_FragCoord.xy-C.xy)/rad;float r=length(s);vec3 S=normalize
  if(r>1.01){gl_FragColor=vec4(warm*g,g*.86)*fade;return;}
  float z=sqrt(max(0.,1.-r*r));vec3 W=vec3(s,z);float c1=cos(lat),s1=sin(lat),co=cos(lon),so=sin(lon);
  #define TO(v) vec3((v.z*c1-v.y*s1)*co-v.x*so,(v.z*c1-v.y*s1)*so+v.x*co,v.y*c1+v.z*s1)
- vec3 q=TO(W),Q=TO(S),Z=vec3(0.,0.,1.),O=TO(Z);vec2 t=eq(q);vec4 al=texture2D(A,t),nr=texture2D(N,t);vec3 c=al.rgb*al.rgb;float wa=al.a;
- if(real>.5){vec3 p=texture2D(P,vec2(t.x,1.-t.y)).rgb;float sea=smoothstep(.0,.05,p.b-p.r*1.12)*smoothstep(.62,.45,p.r);p=pow(p,vec3(1.75));c=mix(p*1.45,(p*vec3(.62,.80,.70)+vec3(.0,.010,.022))*1.25,sea);wa=sea;}
- vec3 ea=normalize(vec3(-q.y,q.x,1e-4)),no=cross(q,ea);vec2 sl=(nr.rg-.5)/.40;float k0=dot(q,Q);vec3 M=normalize(q+(ea*sl.x+no*sl.y)*(real>.5?.55:1.)*(1.-.8*wa));float li=dot(M,Q);
+ vec3 q=TO(W),Q=TO(S),Z=vec3(0.,0.,1.),O=TO(Z);vec2 t=eq(q);vec4 al=texture2D(A,t),nr=texture2D(N,t);if(mz<1.){al=mix(texture2D(A0,t),al,mz);nr=mix(texture2D(N0,t),nr,mz);}vec3 c=al.rgb*al.rgb;float wa=al.a;
+ if(real>0.){vec3 p=texture2D(P,vec2(t.x,1.-t.y)).rgb;float sea=smoothstep(.0,.05,p.b-p.r*1.12)*smoothstep(.62,.45,p.r);p=pow(p,vec3(1.75));c=mix(c,mix(p*1.45,(p*vec3(.62,.80,.70)+vec3(.0,.010,.022))*1.25,sea),real);wa=mix(wa,sea,real);}
+ vec3 ea=normalize(vec3(-q.y,q.x,1e-4)),no=cross(q,ea);vec2 sl=(nr.rg-.5)/.40;float k0=dot(q,Q);vec3 M=normalize(q+(ea*sl.x+no*sl.y)*mix(1.,.55,real)*(1.-.8*wa));float li=dot(M,Q);
  float tm=smoothstep(-.10,.16,k0),d=pow(clamp(li*.96+.07,0.,1.),.82)*tm;
  float de=n(q*95.)*.6+n(q*210.)*.4;c*=.90+.20*de;vec3 col=c*(d*1.95+.012);
  vec3 H=normalize(Q+O);float nh=max(dot(q,H),0.);col+=wa*tm*vec3(1.,.90,.74)*(pow(nh,70.)*.13+pow(nh,12.)*.075);float fr=pow(1.-z,4.);col+=wa*at*fr*.30*tm;
@@ -143,23 +143,28 @@ const ortho=(lo,la,c)=>{const v=sph(lo,la),cl=Math.cos(c.lon),sl=Math.sin(c.lon)
 const PIC={},pict=u=>PIC[u]??=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete PIC[u];no()};i.src=u});
 pict('earth/id.webp').then(im=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(im,0,0,512,256);const d=x.getImageData(0,0,512,256).data;IDC=(lo,la)=>BK[d[4*(Math.min(255,Math.floor((90-la)/180*256))*512+((Math.floor((lo+180)/360*512)+512)%512))]>>3]||'NAM'}).catch(()=>{});
 /* create a globe in a canvas. opts: ma, frac (radius as a share of the smaller side), cx, cy, drag, spin, sun, labels(element), marks(ma) */
-function make(cv,o){let gl=null;try{gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false})}catch(e){}
+const EN={gl:null,P:null,X:null,inst:new Set(),use:{},n:0};
+const engine=()=>{if(EN.gl)return EN.gl;const c=EN.cv=document.createElement('canvas');c.width=c.height=2;try{EN.gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false})}catch(e){}if(!EN.gl)return null;
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();EN.P=EN.X=null;EN.inst.forEach(g=>g.lost())});c.addEventListener('webglcontextrestored',()=>EN.inst.forEach(g=>g.back()));return EN.gl};
+/* pictures an age will need, asked for before the globe is on the screen */
+const warm=ma=>{pict('earth/id.webp').catch(()=>{});pict('earth/clouds.webp').catch(()=>{});if(ma<4)pict('earth/earth2k.webp').catch(()=>{});if(ma<2100){const t=Math.min(ma,1800);let i=0;while(i<PT.length-2&&PT[i+1]<=t)i++;for(const k of new Set([i>>2,(i+1)>>2]))pict(`earth/pg${k}.webp`).catch(()=>{})}};
+function make(cv,o){const gl=engine(),cx2=gl&&cv.getContext('2d');
  const st={ma:o.ma||0,lon:(o.lon??20)*D,lat:(o.lat??12)*D,vis:false,raf:0,last:0,dirty:true,ok:false,touch:0,t:o.t||40,zoom:1,vx:0,vy:0,q:1,avg:16,hold:false,home:[(o.lon??20)*D,(o.lat??12)*D],show:'names'};let hit=null;cv.parentNode.querySelector(':scope>.orb')?.remove();
  const dead={set(){},kick(){},stop(){},reset(){},zoomBy(){},off(){},turn(){},look(){},show(){},st,ok:false};
- if(!gl){cv.classList.add('noGL');return dead}
+ if(!gl||!cx2){cv.classList.add('noGL');return dead}
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
  let P,X,bf;const maxT=gl.getParameter(gl.MAX_TEXTURE_SIZE),fine=maxT>=4096;
  const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);const U={},c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<c;i++){const a=gl.getActiveUniform(p,i),n=a.name.replace('[0]','');U[n]=gl.getUniformLocation(p,a.name)}return{p,U}};
  const par=(f,w)=>{for(const[k,v]of[[gl.TEXTURE_WRAP_S,w],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
  const tex=(im,f=gl.LINEAR,w=gl.CLAMP_TO_EDGE)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);par(f,w);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);return t};
  const buf=(w,h,f)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);par(f,gl.REPEAT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{t,b,w,h}};
- const sets={};const set1=w=>sets[w]??={e:buf(w,w/2,gl.NEAREST),a:buf(w,w/2,gl.LINEAR),n:buf(w,w/2,gl.LINEAR)};
- const init=()=>{P={g:prog(F1),l:prog(F2),c:prog(F3),m:prog(F4)};bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const k in sets)delete sets[k];X={pg:{},low:buf(128,64,gl.LINEAR)};st.baked=null;st.ok=true;cv.classList.remove('noGL')};
- try{init()}catch(e){console.warn('globe',e);cv.classList.add('noGL');return dead}
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st.ok=false});cv.addEventListener('webglcontextrestored',()=>{try{init();kick()}catch(e){}});
+ const sets={};const set1=w=>sets[w+(st.set&&st.set===sets[w+'a']?'b':'a')]??={e:buf(w,w/2,gl.NEAREST),a:buf(w,w/2,gl.LINEAR),n:buf(w,w/2,gl.LINEAR)};
+ const init=()=>{if(!EN.P){const p={g:prog(F1),l:prog(F2),c:prog(F3),m:prog(F4)};bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);EN.X={low:buf(128,64,gl.LINEAR)};EN.use={};EN.P=p}P=EN.P;X=EN.X;for(const k in sets)delete sets[k];st.set=st.old=null;st.baked=null;st.ok=true;cv.classList.remove('noGL')};
+ try{init()}catch(e){if(gl.isContextLost())st.ok=false;else{console.warn('globe',e);cv.classList.add('noGL');return dead}}
+ const me={kick:()=>kick(),lost(){st.ok=false},back(){try{init();kick()}catch(e){}}};EN.inst.add(me);
  const bind=(p,l)=>{let i=0;for(const k in l){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,l[k]||X.none||(X.none=buf(1,1,gl.NEAREST).t));gl.uniform1i(p.U[k],i++)}},tri=()=>gl.drawArrays(gl.TRIANGLES,0,3),f1=(p,v)=>{for(const k in v)if(p.U[k])gl.uniform1f(p.U[k],v[k])};
  /* fetch only what this age needs. Resolves to nothing; a globe that has gone away ignores the answer */
- const get=(k,u,f,w)=>{if(X[k]!==undefined)return X[k];X[k]=null;const own=X;pict(u).then(im=>{if(!st.ok||own!==X||gl.isContextLost())return;X[k]=tex(im,f,w);st.dirty=true;kick()}).catch(()=>{if(own===X)setTimeout(()=>{delete X[k]},4000)});return null};
+ const get=(k,u,f,w)=>{EN.use[k]=++EN.n;if(X[k]!==undefined)return X[k];X[k]=null;const own=X;pict(u).then(im=>{if(own!==EN.X||gl.isContextLost())return;own[k]=tex(im,f,w);EN.inst.forEach(g=>g.kick())}).catch(()=>{if(own===EN.X)setTimeout(()=>{delete own[k];EN.inst.forEach(g=>g.kick())},1500)});return null};
  const page=i=>get('pg'+i,`earth/pg${i}.webp`);
  const lips=ma=>LIP.filter(l=>ma<=l[1]+1.5&&ma>=l[2]-1.5).slice(0,2).map(l=>{const p=past(l[3],l[4],l[5],ma);return p?[...sph(...p),l[6]*D]:[0,0,0,0]});
  /* build the surface for an age. false while its pictures are still on their way */
@@ -170,19 +175,19 @@ function make(cv,o){let gl=null;try{gl=cv.getContext('webgl',{alpha:true,premult
   let p=P.g;gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,T.e.b);bind(p,{I,A,B});f1(p,{ka:i&3,kb:(i+1)&3,mx,mp,lf:s.lf,dt:ma<5?.12+.88*ma/5:1,hard:ma>8?1:ma/8});const u=new Float32Array(120);if(mp>0)BK.forEach((b,j)=>{const q=quat(b,ma);if(q)u.set(q,j*4)});gl.uniform4fv(p.U.Q,u);tri();
   p=P.l;gl.useProgram(p.p);gl.viewport(0,0,128,64);gl.bindFramebuffer(gl.FRAMEBUFFER,X.low.b);bind(p,{E:T.e.t});tri();
   p=P.c;gl.useProgram(p.p);gl.viewport(0,0,w,w/2);bind(p,{E:T.e.t,C:X.low.t,P:ph});gl.uniform2f(p.U.px,1/w,2/w);const[V1=[0,0,0,0],V2=[0,0,0,0]]=lips(ma);f1(p,{ice:s.ice,te:s.te,tp:s.tp,vg:s.vg,ox:Math.max(0,Math.min(1,(2450-ma)/350)),lv:s.lv,pw,mp});gl.uniform3fv(p.U.a,s.a);gl.uniform3fv(p.U.b,s.b);gl.uniform3fv(p.U.o1,s.o);gl.uniform3fv(p.U.o2,s.o2);gl.uniform4fv(p.U.V1,V1);gl.uniform4fv(p.U.V2,V2);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,T.a.b);f1(p,{m:0});tri();gl.bindFramebuffer(gl.FRAMEBUFFER,T.n.b);f1(p,{m:1});tri();gl.bindFramebuffer(gl.FRAMEBUFFER,null);st.set=T;st.baked=ma;st.bw=w;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.a.b);f1(p,{m:0});tri();gl.bindFramebuffer(gl.FRAMEBUFFER,T.n.b);f1(p,{m:1});tri();gl.bindFramebuffer(gl.FRAMEBUFFER,null);st.old=st.baked==null?null:st.set;st.set=T;st.baked=ma;st.bw=w;const nx=(i>>2)-1;if(mp>0&&nx>=0&&o.play)page(nx);
   /* keep two pages of old ground, no more */
-  const keep=new Set([i>>2,(i+1)>>2]);for(const k in X)if(/^pg\d/.test(k)&&X[k]&&!keep.has(+k.slice(2))){gl.deleteTexture(X[k]);delete X[k]}return true};
+  const keep=new Set([i>>2,(i+1)>>2,(i>>2)-1]);const pgs=Object.keys(X).filter(k=>/^pg\d/.test(k)&&X[k]).sort((a,b)=>EN.use[a]-EN.use[b]);for(const k of pgs.slice(0,Math.max(0,pgs.length-4)))if(!keep.has(+k.slice(2))){gl.deleteTexture(X[k]);delete X[k]}return true};
  const big=fine&&(o.hi||o.big!==false)?2048:1024;let calm=0;
  const draw=ts=>{if(!st.ok)return;const cap=o.cap||1.6,dp=Math.min(devicePixelRatio||1,cap)*st.q,w=Math.round(cv.clientWidth*dp),h=Math.round(cv.clientHeight*dp);if(!w||!h)return;
   const K=get('cl','earth/clouds.webp',gl.LINEAR,gl.REPEAT);
-  if(st.baked!==st.ma||st.bw<big){const moving=st.baked!==st.ma&&ts-(st.chg||0)<170&&st.baked!=null;const ok=bake(st.ma,moving?1024:big);if(ok&&moving){clearTimeout(calm);calm=setTimeout(()=>{st.bw=0;kick()},210)}if(!ok&&st.baked==null)return}
-  if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
-  const s=style(st.ma),fr=typeof o.frac=='function'?o.frac(w/h):(o.frac||.42),rad=Math.min(w,h)*fr*st.zoom,cx=w*(typeof o.cx=='function'?o.cx(w/h):(o.cx??.5)),cy=h*(1-(typeof o.cy=='function'?o.cy(w/h):(o.cy??.5)));
+  if((st.baked!==st.ma||st.bw<big)&&(!st.old||ts-st.xf>=st.iv)){const was=st.baked,moving=st.baked!==st.ma&&performance.now()-(st.chg||0)<170&&st.baked!=null;const ok=bake(st.ma,moving?(big>1024?1024:512):big);if(ok){if(was==null||reduced())st.old=null;else{const d=Math.abs(was-st.baked);st.xf=ts;st.sA=st.sB;st.kA=st.kB;st.iv=d>700||(was<1)!==(st.baked<1)&&d>30?700:d?130:300}st.sB=style(st.baked);st.kB=sky(st.baked)}if(ok&&moving){clearTimeout(calm);calm=setTimeout(()=>{st.bw=0;kick()},210)}if(!ok&&st.baked==null)return}
+  if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}if(EN.cv.width<w||EN.cv.height<h){EN.cv.width=Math.max(EN.cv.width,w);EN.cv.height=Math.max(EN.cv.height,h)}
+  const lx=st.old?Math.max(0,Math.min(1,(ts-st.xf)/st.iv)):1,xm=st.iv>200?lx*lx*(3-2*lx):lx,mxv=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*xm):a+(b-a)*xm,s=xm<1&&st.sA?Object.fromEntries(Object.keys(st.sB).map(k=>[k,mxv(st.sA[k],st.sB[k])])):st.sB;st.more=lx<1;if(lx>=1)st.old=null;const fr=typeof o.frac=='function'?o.frac(w/h):(o.frac||.42),rad=Math.min(w,h)*fr*st.zoom,cx=w*(typeof o.cx=='function'?o.cx(w/h):(o.cx??.5)),cy=h*(1-(typeof o.cy=='function'?o.cy(w/h):(o.cy??.5)));
   {const k=cv.clientHeight/h;st.r=rad*k;if(st.onr&&st.zoom!==st.zz){st.zz=st.zoom;st.onr()}if(hit){const g=[cx*k,(h-cy)*k,rad*k].map(v=>v.toFixed(1)).join();if(g!==st.geo){st.geo=g;const R=rad*k;hit.style.cssText=`left:${cx*k-R}px;top:${(h-cy)*k-R}px;width:${2*R}px;height:${2*R}px`}}}
-  const now=st.ma===0,hi=now&&o.hi&&fine?get('p4','earth/earth.webp',gl.LINEAR,gl.REPEAT):null,nl=now&&st.now?get('nt','earth/night.webp',gl.LINEAR,gl.REPEAT):null;
+  const now=st.ma===0,hp=o.hi&&fine&&(now||st.rl>0)?get('p4','earth/earth.webp',gl.LINEAR,gl.REPEAT):null;{const to=now&&hp&&st.baked===0?1:0;if(st.rl===undefined||reduced())st.rl=to;else if(st.rl!==to){st.rl=to>st.rl?Math.min(1,st.rl+.045):Math.max(0,st.rl-.045);st.more=true}}const hi=st.rl>0?hp:null,nl=now&&st.now?get('nt','earth/night.webp',gl.LINEAR,gl.REPEAT):null;
   if(st.fade===undefined)st.fade=reduced()?1:0;const p=P.m;gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  bind(p,{A:st.set.a.t,N:st.set.n.t,K,P:hi,T:nl});gl.uniform3f(p.U.C,cx,cy,0);f1(p,{rad,lon:st.lon,lat:st.lat,cl:K?s.cl:0,hz:s.hz,night:nl?1:0,real:hi?1:0,fade:st.fade,cof:-st.t*.006-(st.ma%997)*.013,air:o.air||0});gl.uniform3fv(p.U.at,s.at);gl.uniform3fv(p.U.sun,o.sun||[-.62,.42,.66]);gl.uniform3fv(p.U.cw,sky(st.ma));tri();
+  bind(p,{A:st.set.a.t,N:st.set.n.t,K,P:hi,T:nl,A0:(st.old||st.set).a.t,N0:(st.old||st.set).n.t});gl.uniform3f(p.U.C,cx,cy,0);f1(p,{rad,lon:st.lon,lat:st.lat,cl:K?s.cl:0,hz:s.hz,night:nl?1:0,real:hi?st.rl:0,fade:st.fade,mz:xm,cof:-st.t*.006,air:o.air||0});gl.uniform3fv(p.U.at,s.at);gl.uniform3fv(p.U.sun,o.sun||[-.62,.42,.66]);gl.uniform3fv(p.U.cw,xm<1&&st.kA?mxv(st.kA,st.kB):st.kB);tri();cx2.globalCompositeOperation='copy';cx2.drawImage(EN.cv,0,EN.cv.height-h,w,h,0,0,w,h);
   if(o.labels)label(w,h,cx,cy,rad)};
  /* names, and where fossils in this collection were found, carried back with their ground */
  const label=(w,h,cx,cy,rad)=>{const k=cv.clientHeight/h,ma=st.ma,L=[];
@@ -198,7 +203,7 @@ function make(cv,o){let gl=null;try{gl=cv.getContext('webgl',{alpha:true,premult
   const spin=o.spin&&!st.hold&&!go&&!reduced()&&performance.now()>st.touch;if(spin){st.acc=(st.acc||0)+dt;if(st.acc>32){st.lon-=o.spin*D*st.acc/1000;st.t+=st.acc/1000;st.acc=0;st.dirty=true}}
   /* a slow phone gets fewer pixels while the globe is moving, never fewer frames */
   if((st.hold||go)&&dt){st.avg=st.avg*.86+dt*.14;if(st.avg>30&&st.q>.55){st.q=Math.max(.55,st.q-.15);st.avg=18}}
-  if(st.dirty){st.dirty=false;draw(ts);if(st.fade<1&&st.baked!=null){st.fade=Math.min(1,st.fade+.07);st.dirty=true}}if(spin||go||st.dirty)st.raf=requestAnimationFrame(loop)};
+  if(st.dirty){st.dirty=false;draw(ts);if(st.fade<1&&st.baked!=null){st.fade=Math.min(1,st.fade+.07);st.dirty=true}if(st.more){st.dirty=true}}if(spin||go||st.dirty)st.raf=requestAnimationFrame(loop)};
  const kick=()=>{st.dirty=true;if(!st.raf)st.raf=requestAnimationFrame(loop)};
  const io=new IntersectionObserver(e=>{st.vis=e[e.length-1].isIntersecting;if(st.vis){st.last=0;kick()}},{rootMargin:'80px'});io.observe(cv);const ro=new ResizeObserver(()=>kick());ro.observe(cv);const vh=()=>{if(!document.hidden)kick()};document.addEventListener('visibilitychange',vh);
  const rest=ms=>{st.touch=performance.now()+ms;setTimeout(kick,ms+60)};
@@ -223,6 +228,6 @@ function make(cv,o){let gl=null;try{gl=cv.getContext('webgl',{alpha:true,premult
   if(o.zoom){hit.addEventListener('wheel',e=>{e.preventDefault();zoomTo(st.zoom*Math.exp(-e.deltaY*.0022));rest(4000)},{passive:false});hit.addEventListener('dblclick',()=>{glide(st.lon,st.lat,st.zoom>1.3?1:2);rest(5000)})}
   hit.addEventListener('keydown',e=>{const m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(e.key==='+'||e.key==='=')return zoomTo(st.zoom*1.25);if(e.key==='-')return zoomTo(st.zoom/1.25);if(!m)return;e.preventDefault();e.stopPropagation();st.lon+=m[0];st.lat=lim(st.lat+m[1]);if(!st.moved){st.moved=true;o.onmove&&o.onmove()}o.sync&&o.sync(st);rest(4000);kick()})}
  return{set(ma,x={}){if(ma!==st.ma)st.chg=performance.now();st.ma=ma;st.now=!!x.now;if(x.lon!=null)st.lon=st.home[0]=x.lon*D;if(x.lat!=null)st.lat=st.home[1]=x.lat*D;kick()},kick,turn,look(lo,la){glide(lo*D,lim(la*D),st.zoom,900);rest(6000)},show(v){st.show=v;kick()},
-  reset(){st.moved=false;glide(st.home[0],st.home[1]);rest(3000)},zoomBy(f){glide(st.lon,st.lat,Math.max(1,Math.min(o.zoom||1,st.zoom*f)),220);rest(4000)},off(v){st.off=v;if(!v){st.last=0;kick()}},stop(){io.disconnect();ro.disconnect();clearTimeout(calm);document.removeEventListener('visibilitychange',vh);st.vis=false;st.ok=false;hit?.remove();if(st.raf)cancelAnimationFrame(st.raf);const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()},st,ok:true}}
+  reset(){st.moved=false;glide(st.home[0],st.home[1]);rest(3000)},zoomBy(f){glide(st.lon,st.lat,Math.max(1,Math.min(o.zoom||1,st.zoom*f)),220);rest(4000)},off(v){st.off=v;if(!v){st.last=0;kick()}},stop(){io.disconnect();ro.disconnect();clearTimeout(calm);document.removeEventListener('visibilitychange',vh);st.vis=false;st.ok=false;hit?.remove();if(st.raf)cancelAnimationFrame(st.raf);EN.inst.delete(me);if(!gl.isContextLost())for(const k in sets)for(const q of Object.values(sets[k])){gl.deleteTexture(q.t);gl.deleteFramebuffer(q.b)}for(const k in sets)delete sets[k];st.set=st.old=null},st,ok:true}}
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-return{make,past,block:(lo,la)=>IDC?.(lo,la)}})();
+return{make,warm,past,block:(lo,la)=>IDC?.(lo,la)}})();

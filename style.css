@@ -1306,14 +1306,14 @@ box-shadow:inset 0 0 0 .75px rgba(255,255,255,.34),inset 0 2px 1.5px rgba(255,25
 
 /* ================= Journey, Tree and Atlas: the world fills the screen (26 Dec, 00:35) ================= */
 :root{--gb:.86;--rdf:blur(26px) saturate(2.5) contrast(.42) brightness(var(--gb));--fzr:radial-gradient(130% 120% at 50% 42%,transparent 52%,rgba(255,255,255,.15)),linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.09) 46%,rgba(255,255,255,.15)),linear-gradient(rgba(92,95,100,.24),rgba(92,95,100,.24))}
-#wld{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:#17303a}#shell:has(#wld){position:relative;isolation:isolate;background:none!important}
+#wld{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:#17303a}:where(html.haswld) #shell#shell{position:relative;isolation:isolate;background:none!important}
 #wld img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 45%;opacity:0;transition:opacity 1.2s ease;filter:saturate(1.10) brightness(1.12)}#wld img.wlow{filter:blur(9px) saturate(1.15);transform:scale(1.06)}#wld img.wsee{opacity:1}
 #wld::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,rgba(10,16,20,.13),rgba(10,16,20,0) 26%,rgba(10,16,20,.02) 62%,rgba(10,16,20,.08))}
-#shell:has(#wld) main,#shell:has(#wld) .rd,#shell:has(#wld) .pg,#shell.chap .rd,#shell.chap .shore+.rd,#shell.chap main{background:none!important;background-image:none!important}
-#shell.chap::before,#shell.chap::after,#shell:has(#wld)::before,#shell:has(#wld)::after{background:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-#shell.chap::before,#shell:has(#wld)::before{-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}#shell.chap::after,#shell:has(#wld)::after{-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);mask-image:linear-gradient(0deg,#000 40%,transparent)}
-.chap #dock,#shell:has(#wld) #dock,.chap #top .ib::before,.chap #top .card,.chap .hero .tog,#shell:has(#wld) #top .ib::before,#shell:has(#wld) #top .card{background:var(--fzb)!important;-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important;box-shadow:var(--fzs)!important}
-@media(min-width:1000px){.chap #nav,#shell:has(#wld) #nav,.p-timeline #nav{background:var(--fzr)!important;-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important;box-shadow:var(--fzs)!important}.chap #nav small,.chap #nav .cap,.chap #nav .cap *,#shell:has(#wld) #nav small,#shell:has(#wld) #nav .cap,#shell:has(#wld) #nav .cap *{color:rgba(255,255,255,.88)!important}}
+:where(html.haswld) #shell#shell main,:where(html.haswld) #shell#shell .rd,:where(html.haswld) #shell#shell .pg,#shell.chap .rd,#shell.chap .shore+.rd,#shell.chap main{background:none!important;background-image:none!important}
+#shell.chap::before,#shell.chap::after,:where(html.haswld) #shell#shell::before,:where(html.haswld) #shell#shell::after{background:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#shell.chap::before,:where(html.haswld) #shell#shell::before{-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}#shell.chap::after,:where(html.haswld) #shell#shell::after{-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);mask-image:linear-gradient(0deg,#000 40%,transparent)}
+.chap #dock,:where(html.haswld) #shell#shell #dock,.chap #top .ib::before,.chap #top .card,.chap .hero .tog,:where(html.haswld) #shell#shell #top .ib::before,:where(html.haswld) #shell#shell #top .card{background:var(--fzb)!important;-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important;box-shadow:var(--fzs)!important}
+@media(min-width:1000px){.chap #nav,:where(html.haswld) #shell#shell #nav,.p-timeline #nav{background:var(--fzr)!important;-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important;box-shadow:var(--fzs)!important}.chap #nav small,.chap #nav .cap,.chap #nav .cap *,:where(html.haswld) #shell#shell #nav small,:where(html.haswld) #shell#shell #nav .cap,:where(html.haswld) #shell#shell #nav .cap *{color:rgba(255,255,255,.88)!important}}
 /* ---- Journey ---- */
 .chap{background:#17303a}.chap article{position:relative;isolation:isolate}.chap .hero{background:none!important;overflow:visible}
 .chap .hero .pic{position:fixed!important;inset:0!important;height:100vh;height:100lvh;z-index:-1;overflow:hidden;transition:transform 2.4s cubic-bezier(.3,.05,.2,1),filter 1s ease}
@@ -1378,7 +1378,7 @@ box-shadow:inset 0 0 0 .75px rgba(255,255,255,.34),inset 0 2px 1.5px rgba(255,25
 .chap .obv .ghint{background:rgba(255,255,255,.80)!important;color:#0b2e48!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px #fff,0 8px 20px -8px rgba(0,24,48,.5)}
 .chap .obp .hq{padding:11px 20px!important;max-width:none!important;width:auto;border-radius:26px!important}
 @media(min-width:1000px){.chap .obv .gctl{right:12px}}
-body:has(#p-tree.milk) #dock{-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important}
+:where(html.milk) body #dock#dock:not(.x){-webkit-backdrop-filter:var(--rdf)!important;backdrop-filter:var(--rdf)!important}
 #p-tree.milk .ib{color:#0b2e48!important}
 
 /* ================= what is chosen is a bead of clear glass (26 Dec, 00:58). No warm glow anywhere ================= */
@@ -1516,3 +1516,23 @@ html,body{overscroll-behavior:none!important}
 #shell .hdl dt.dt,#shell .hdl dt{color:#fff!important;opacity:.94!important}
 .nv1{border-left-color:rgba(255,255,255,.75)!important}.gpx button b{font-size:.94rem!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none}
 #shell :focus-visible,dialog :focus-visible,:focus-visible{outline-color:rgba(255,255,255,.95)!important}
+
+/* the first moment of a landscape: its own colours, soft, until the picture is ready */
+.pic img.hlow{z-index:0}
+
+/* frost that stands still: see 21d-frost */
+.fzc{display:none}html.fzon .fzc{display:block;position:absolute;inset:0;z-index:-1;margin:0;padding:0;border-radius:inherit;pointer-events:none}.fzc canvas{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:inherit;display:block}.fzc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--w);box-shadow:var(--wi)}
+html.fzon .fzp{isolation:isolate}
+html.fzon :is(.fzp,#x#x#x#x),html.fzon :is(.fzp,#x#x#x#x)::before,html.fzon :is(#shell,#x#x#x#x)::after,html.fzon:not(.scd) :is(#shell,#x#x#x#x)::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.fzon .fzp>.frs{display:none!important}
+/* the marker of a choice sits on glass already and needs no blur of its own */
+:is(.sg,#dtabs,.tog,.ats,.sn,#x#x#x#x)::before,:is(.rh .ic,#x#x#x#x){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#veil:not(.on){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#p-timeline .tlh .gb{filter:none!important;animation:none!important}#p-timeline .tlh .gb::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:0 14px 26px rgba(0,16,30,.42);z-index:-1}
+.trgw{contain:layout style}
+
+:where(html.fzon .fzp){position:relative}
+/* the tree as a list is for a screen reader and the keyboard; it does not need a place on the glass */
+#p-tree .trz [data-act=trlist]:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%);opacity:0;pointer-events:none}
+
+#nav .navC img,#nav img{filter:brightness(1.22) saturate(1.1)}
