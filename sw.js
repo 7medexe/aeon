@@ -1,6 +1,6 @@
 /* Aeon, offline. One cache for each build: a new build fills a new cache and the old one is deleted, so files from two builds never mix.
    Pages and code come from the network first; pictures come from the cache first. Nothing is stored about the reader. */
-const V='aeon-9639bbba6ad4',SHELL=['./','index.html','style.css','data.js','app.js','globe.js','manifest.webmanifest','icon.svg'];
+const V='aeon-fa589da0d6b9',SHELL=['./','index.html','style.css','data.js','app.js','globe.js','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('aeon-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const keep=(r,s)=>{if(s&&(s.ok||s.type==='opaque')){const c=s.clone();caches.open(V).then(k=>k.put(r,c)).catch(()=>{})}return s};
