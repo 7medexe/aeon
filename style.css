@@ -1503,3 +1503,16 @@ html,body{overscroll-behavior:none!important}
 
 /* the inside of the ring: deep water, not black */
 .lz1:not(.open1) .un1:not(:has(img[src*="triunder18"])){background:radial-gradient(circle at calc(var(--x) + 60px) calc(var(--y) + 60px),#3d6673,#27474f 190px)}
+
+/* his notes, 26 Dec 09:18: no square boxes, and one state of the tree melts into the next */
+.trgh{position:absolute;pointer-events:none}
+.kn1,.alike,#sheet .gos button{border-radius:var(--r3,22px)!important;border-radius:26px!important;padding:14px 18px 14px 14px!important;box-sizing:border-box;width:100%}
+.kn1{grid-template-columns:104px 1fr!important;gap:16px!important}.kn1 img{max-width:104px!important}
+.alike{grid-template-columns:92px 1fr!important}.alike img{max-width:92px}
+#sheet .gos button{padding:12px 18px 12px 12px!important}#sheet .gos img{border-radius:16px!important}
+.kn1:active,.alike:active,#sheet .gos button:active{transform:scale(.985)}.kn1,.alike,#sheet .gos button{transition:transform .25s ease}
+#trc{cursor:grab}#trc:active{cursor:grabbing}.trpm{display:none!important}@media(min-width:900px){.trpm{display:grid!important}}
+#shell #p-tree.milk .trh.trh.trh{color:#0b2e48!important;text-shadow:0 0 12px rgba(255,255,255,.9)!important}
+#shell .hdl dt.dt,#shell .hdl dt{color:#fff!important;opacity:.94!important}
+.nv1{border-left-color:rgba(255,255,255,.75)!important}.gpx button b{font-size:.94rem!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none}
+#shell :focus-visible,dialog :focus-visible,:focus-visible{outline-color:rgba(255,255,255,.95)!important}
