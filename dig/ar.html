@@ -51,6 +51,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 body:not(.on) #dock{opacity:0;transform:translate(-50%,40px);pointer-events:none}
 body.go:not(.on) #cap>*{opacity:0}#cap>*{transition:opacity .9s}
 body.on #cap{transition:none}
+/* no 3D here: a still picture, and the way back */
+.flat #dock>:not(#bk){display:none}.flat:not([data-x]) #dock{width:auto;display:none}[data-museum] .flat #dock{display:block}[data-museum] .flat #v{background:url(card-w.webp) 50% 60%/cover}
 @media(min-width:900px) and (min-height:521px){#cap p{max-width:17em}}
 @media(max-height:520px){#nt{display:none}#snd{grid-column:3}#cap{left:52%;max-width:46%}#cap h1{font-size:28px}body:not(.on) #dock{transform:translateY(40px)}#dock{left:auto;right:12px;transform:none;width:46%}}
 </style></head><body>
@@ -58,9 +60,9 @@ body.on #cap{transition:none}
 <div id="cap" aria-live="polite"><h1 id="t">احفر في الزمن</h1><p id="s">لحظة…</p></div>
 <a id="nm" class="g" aria-live="polite"><span id="nt2"></span><svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></a>
 <div id="dock" class="g"><button id="up" aria-label="ارجع طبقة إلى الأعلى"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg></button><input id="sl" type="range" min="0" max="15" step="1" value="0" aria-label="العمق"><button id="dn" aria-label="احفر طبقة إلى الأسفل"><svg viewBox="0 0 24 24"><path d="M12 5v14M5.500 12.500 12 19l6.500-6.500"/></svg></button><a id="bk" href="../ar.html" aria-label="العودة إلى المتحف"><svg viewBox="0 0 24 24"><path d="M5 12h14M12.500 5.500 19 12l-6.500 6.500"/></svg></a><p id="nt"><span id="h1">اسحب للأعلى لتحفر، وللجانب لتدير. المس حيواناً لتعرف اسمه.</span><span id="h2" hidden>الأحجام ليست بمقياس واحد، ولا مكان يجمع كل هذه الطبقات.</span><span id="h3" hidden>الأمواج من <bdi>Luftrum</bdi> والمطر من <bdi>alex36917</bdi> (<bdi>CC BY</bdi>)، مع تسجيلات حرة أخرى.</span></p><button id="snd" aria-label="الصوت" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
-<script src="words.ar.js?v=729eee4e75"></script>
-<script src="layers.js?v=729eee4e75"></script>
-<script src="shaders.js?v=729eee4e75"></script>
-<script src="sound.js?v=729eee4e75"></script>
-<script src="main.js?v=729eee4e75"></script>
+<script src="words.ar.js?v=3ab6b23d1b"></script>
+<script src="layers.js?v=3ab6b23d1b"></script>
+<script src="shaders.js?v=3ab6b23d1b"></script>
+<script src="sound.js?v=3ab6b23d1b"></script>
+<script src="main.js?v=3ab6b23d1b"></script>
 </body></html>
